@@ -12,4 +12,4 @@ The builds will be posted to [Docker Hub](https://hub.docker.com/repository/dock
 
 # Known Issues
 
-Please submit issues on the project's [Github](https://github.com/nrel/docker-openstudio-r) page. 
+Please submit issues on the project's [Github](https://github.com/nrel/docker-openstudio-r) page.
