@@ -1,35 +1,38 @@
 #!/usr/bin/env bash
+# Tags the locally-built image with an arch suffix and pushes it.
+# The canonical (multi-arch) tags are created later by merge_manifests.sh.
+#
+# Required env: DOCKER_USER, DOCKER_PASS
+# Optional env: DEPLOY_ARCH (amd64|arm64, default amd64)
+set -euo pipefail
 
-IMAGETAG=skip
-if [ "${GITHUB_REF}" == "refs/heads/develop" ]; then
-    IMAGETAG=develop
-elif [ "${GITHUB_REF}" == "refs/heads/master" ]; then
-    VERSION=$( docker run openstudio-r:latest printenv R_VERSION )
-    OUT=$?
+source "$(dirname "$0")/get_image_tag.sh"
+DEPLOY_ARCH=${DEPLOY_ARCH:-amd64}
 
-    # Extended version (independent of $OUT)
-    VERSION_EXT=$( docker run openstudio-r:latest Rscript version.R | grep -o '".*"' | tr -d '"' )
-
-    if [ $OUT -eq 0 ]; then
-        # strip off the \r that is in the result of the docker run command
-        IMAGETAG=$( echo $VERSION | tr -d '\r' )$VERSION_EXT
-        echo "Found Version: $IMAGETAG"
-    else
-        echo "ERROR Trying to find Version"
-        IMAGETAG=skip
-    fi
+if [ "${IMAGETAG}" == "skip" ]; then
+    echo "Not on a deployable branch, this is a pull request or has been explicitly skipped"
+    exit 0
 fi
 
-# GITHUB_BASE_REF is only set on Pull Request events. Do not build those
-if [ "${IMAGETAG}" != "skip" ] && [[ -z "${GITHUB_BASE_REF}" ]]; then
-    echo "Tagging image as $IMAGETAG"
+echo "Tagging image as ${IMAGETAG}-${DEPLOY_ARCH} and pushing to ${DOCKER_REPO}"
 
-    echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-    #Image has already been built from previous step so just tag it
-    docker tag openstudio-r:latest nrel/openstudio-r:$IMAGETAG; (( exit_status = exit_status || $? ))
-    docker tag openstudio-r:latest nrel/openstudio-r:latest; (( exit_status = exit_status || $? ))
-    docker push nrel/openstudio-r:$IMAGETAG
-    docker push nrel/openstudio-r:latest
-else
-    echo "Not on a deployable branch, this is a pull request or has been explicity skipped"
+echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+
+# Image has already been built from the previous step, so just tag and push it
+# with an arch suffix. The canonical tag is assembled by the manifest job so
+# parallel amd64/arm64 pushes never clobber each other.
+ARCH_TAG="${DOCKER_REPO}:${IMAGETAG}-${DEPLOY_ARCH}"
+docker tag openstudio-r:latest "${ARCH_TAG}"
+docker push "${ARCH_TAG}"
+
+if [ "${IMAGETAG}" == "develop" ]; then
+    docker tag openstudio-r:latest "${DOCKER_REPO}:develop-${DEPLOY_ARCH}"
+    docker push "${DOCKER_REPO}:develop-${DEPLOY_ARCH}"
 fi
+
+# The r image always maintains a 'latest' (unlike openstudio which only updates
+# latest for stable releases).
+docker tag openstudio-r:latest "${DOCKER_REPO}:latest-${DEPLOY_ARCH}"
+docker push "${DOCKER_REPO}:latest-${DEPLOY_ARCH}"
+
+echo "Done pushing ${DEPLOY_ARCH} artifacts for ${IMAGETAG}"
