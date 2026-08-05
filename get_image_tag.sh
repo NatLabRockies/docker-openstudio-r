@@ -8,7 +8,7 @@ DOCKER_REPO=${DOCKER_REPO:-nrel/openstudio-r}
 
 if [ "${GITHUB_REF}" == "refs/heads/develop" ]; then
     IMAGETAG="develop"
-elif [ "${GITHUB_REF}" == "refs/heads/master" ]; then
+elif [ "${GITHUB_REF}" == "refs/heads/master" || "${GITHUB_REF}" == "refs/heads/arm-image" ]; then
     # Resolve the version statically so the manifest job can compute the same
     # tag as the build jobs without running the container.
     R_VERSION=$(grep -E '^ENV R_VERSION ' Dockerfile | awk '{print $3}')
