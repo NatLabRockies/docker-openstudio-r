@@ -2,12 +2,6 @@ name: openstudio-docker
 
 on: [push, pull_request, workflow_dispatch]
 
-# example of how to restrict to one branch and push event
-#on:
-#  push:
-#    branches:
-#      - test_branch
-
 concurrency:
   group: openstudio-r-docker-${{ github.ref }}
   cancel-in-progress: true
@@ -30,16 +24,27 @@ jobs:
       DEPLOY_ARCH: ${{ matrix.arch }}
     steps:
     - uses: actions/checkout@v4
-    - name: build
-      shell: bash
-      run: |
-          docker build -t openstudio-r:latest .
-    - name: test build
-      shell: bash
-      # TODO. Test a simple R file
-      run: |
-          docker run openstudio-r:latest R --version
-    - name: deploy docker
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        platforms: linux/${{ matrix.arch }}
+        tags: openstudio-r:latest
+        # GitHub Actions cache — dramatically speeds up repeat builds by
+        # reusing unchanged layers stored in the Actions cache backend.
+        cache-from: type=gha,scope=${{ matrix.arch }}
+        cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+        # load=true makes the image available to subsequent docker run steps.
+        load: true
+
+    - name: Test build
+      run: docker run --rm openstudio-r:latest R --version
+
+    - name: Deploy docker
       if: ${{ success() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/custom_branch_name') }}
       shell: bash
       run: ./deploy_docker.sh
@@ -53,7 +58,7 @@ jobs:
     if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/custom_branch_name') }}
     steps:
     - uses: actions/checkout@v4
-    - name: merge multi-arch manifests
+    - name: Merge multi-arch manifests
       shell: bash
       run: ./merge_manifests.sh
       env:
