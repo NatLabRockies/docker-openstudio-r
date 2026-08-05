@@ -1,8 +1,10 @@
 # AUTHOR:           Nicholas Long
 # DESCRIPTION:      OpenStudio R Base Container
+# Build command arm: docker buildx build --platform linux/arm64 --load -t openstudio-r:latest .
+# Build command x86: docker buildx build --platform linux/amd64 --load -t openstudio-r:latest .
 
-FROM ubuntu:22.04
-MAINTAINER Nicholas Long nicholas.long@nrel.gov
+FROM ubuntu:24.04
+LABEL maintainer="Nicholas Long <nicholas.long@nlr.gov>"
 
 # Install a bunch of dependencies for building R
 ENV DEBIAN_FRONTEND=noninteractive
@@ -68,7 +70,7 @@ RUN apt-get update \
         libblas3 \
         libcairo-script-interpreter2 \
         libcairo2-dev \
-        libgs9 \
+        libgs-common \
         libintl-perl \
         libjbig-dev \
         libjpeg-dev \
@@ -95,9 +97,9 @@ RUN rm -rf ruby*
 ENV PATH="/usr/local/rvm/rubies/ruby-3.2.2/bin:${PATH}"
 
 #### Build R and install R packages.
-ENV R_VERSION 4.4.0
-ENV R_MAJOR_VERSION 4
-ENV R_SHA ace4125f9b976d2c53bcc5fca30c75e30d4edc401584859cbadb080e72b5f030
+ENV R_VERSION=4.4.0
+ENV R_MAJOR_VERSION=4
+ENV R_SHA=ace4125f9b976d2c53bcc5fca30c75e30d4edc401584859cbadb080e72b5f030
 RUN curl -fSL -o R.tar.gz "http://cran.r-project.org/src/base/R-$R_MAJOR_VERSION/R-$R_VERSION.tar.gz" \
     && echo "$R_SHA R.tar.gz" | sha256sum -c - \
     && mkdir /usr/src/R \
@@ -105,7 +107,7 @@ RUN curl -fSL -o R.tar.gz "http://cran.r-project.org/src/base/R-$R_MAJOR_VERSION
 	&& rm R.tar.gz \
 	&& cd /usr/src/R \
     && sed -i 's/NCONNECTIONS 128/NCONNECTIONS 2560/' src/main/connections.c \
-    && ./configure --enable-R-shlib CC=gcc-11 CXX=g++-11 \
+    && ./configure --enable-R-shlib \
     && make -j$(nproc) \
     && make install
 

@@ -33,7 +33,7 @@ jobs:
     - name: build
       shell: bash
       run: |
-          docker build -t openstudio-r:latest .
+          docker buildx build --platform linux/${{ matrix.arch }} --load -t openstudio-r:latest .
     - name: test build
       shell: bash
       # TODO. Test a simple R file
