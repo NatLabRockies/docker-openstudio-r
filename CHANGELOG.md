@@ -1,5 +1,11 @@
 # Docker OpenStudio R - Base Image
 
+## 4.4.0
+
+* Upgrade to R 4.4.0 and Ruby 3.2.2
+* Migrate base image to ubuntu 24.04
+* Publish images for both amd64 and arm64
+
 ## 4.2.0 - 2022-05-24
 
 * Upgrade to R 4.2.0
