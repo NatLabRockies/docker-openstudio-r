@@ -25,14 +25,4 @@ ARCH_TAG="${DOCKER_REPO}:${IMAGETAG}-${DEPLOY_ARCH}"
 docker tag openstudio-r:latest "${ARCH_TAG}"
 docker push "${ARCH_TAG}"
 
-if [ "${IMAGETAG}" == "develop" ]; then
-    docker tag openstudio-r:latest "${DOCKER_REPO}:develop-${DEPLOY_ARCH}"
-    docker push "${DOCKER_REPO}:develop-${DEPLOY_ARCH}"
-fi
-
-# The r image always maintains a 'latest' (unlike openstudio which only updates
-# latest for stable releases).
-docker tag openstudio-r:latest "${DOCKER_REPO}:latest-${DEPLOY_ARCH}"
-docker push "${DOCKER_REPO}:latest-${DEPLOY_ARCH}"
-
 echo "Done pushing ${DEPLOY_ARCH} artifacts for ${IMAGETAG}"

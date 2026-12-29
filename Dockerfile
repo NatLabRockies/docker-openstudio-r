@@ -70,7 +70,7 @@ RUN apt-get update \
         libblas3 \
         libcairo-script-interpreter2 \
         libcairo2-dev \
-        libgs-common \
+        libgs10 \
         libintl-perl \
         libjbig-dev \
         libjpeg-dev \

@@ -15,11 +15,10 @@ elif [ "${GITHUB_REF}" == "refs/heads/master" ]; then
     VERSION_EXT=$(grep -E "^VERSION_EXT='" version.R | sed "s/.*'\(.*\)'.*/\1/")
     if [ -z "${R_VERSION}" ]; then
         echo "ERROR: Could not determine R_VERSION from Dockerfile" >&2
-        IMAGETAG=skip
-    else
-        IMAGETAG="${R_VERSION}${VERSION_EXT}"
-        echo "Found Version: ${IMAGETAG}"
+        exit 1
     fi
+    IMAGETAG="${R_VERSION}${VERSION_EXT}"
+    echo "Found Version: ${IMAGETAG}"
 fi
 
 # GITHUB_BASE_REF is only set on Pull Request events.

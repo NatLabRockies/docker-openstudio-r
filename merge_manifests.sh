@@ -15,19 +15,12 @@ fi
 
 echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
 
-merge() {
-    local canonical=$1
-    echo "Creating multi-arch manifest ${DOCKER_REPO}:${canonical}"
-    docker buildx imagetools create \
-        -t "${DOCKER_REPO}:${canonical}" \
-        "${DOCKER_REPO}:${canonical}-amd64" \
-        "${DOCKER_REPO}:${canonical}-arm64"
-}
-
-merge "${IMAGETAG}"
-merge "latest"
-if [ "${IMAGETAG}" == "develop" ]; then
-    merge "develop"
-fi
+# 'latest' is built from this run's own images, so it can never combine two versions.
+# The r image always updates 'latest' (openstudio does so only for stable releases).
+docker buildx imagetools create \
+    -t "${DOCKER_REPO}:${IMAGETAG}" \
+    -t "${DOCKER_REPO}:latest" \
+    "${DOCKER_REPO}:${IMAGETAG}-amd64" \
+    "${DOCKER_REPO}:${IMAGETAG}-arm64"
 
 echo "Done merging multi-arch manifests for ${IMAGETAG}"
