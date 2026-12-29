@@ -8,10 +8,10 @@ DOCKER_REPO=${DOCKER_REPO:-nrel/openstudio-r}
 
 if [ "${GITHUB_REF}" == "refs/heads/develop" ]; then
     IMAGETAG="develop"
-elif [ "${GITHUB_REF}" == "refs/heads/master" || "${GITHUB_REF}" == "refs/heads/arm-image" ]; then
+elif [ "${GITHUB_REF}" == "refs/heads/master" ]; then
     # Resolve the version statically so the manifest job can compute the same
     # tag as the build jobs without running the container.
-    R_VERSION=$(grep -E '^ENV R_VERSION ' Dockerfile | awk '{print $3}')
+    R_VERSION=$(sed -n 's/^ENV R_VERSION=//p' Dockerfile)
     VERSION_EXT=$(grep -E "^VERSION_EXT='" version.R | sed "s/.*'\(.*\)'.*/\1/")
     if [ -z "${R_VERSION}" ]; then
         echo "ERROR: Could not determine R_VERSION from Dockerfile" >&2

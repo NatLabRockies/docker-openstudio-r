@@ -40,7 +40,7 @@ jobs:
       run: |
           docker run openstudio-r:latest R --version
     - name: deploy docker
-      if: ${{ success() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/arm-image') }}
+      if: ${{ success() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop') }}
       shell: bash
       run: ./deploy_docker.sh
       env:
@@ -50,7 +50,7 @@ jobs:
   docker-manifest:
     needs: docker
     runs-on: ubuntu-24.04
-    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/arm-image') }}
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop') }}
     steps:
     - uses: actions/checkout@v4
     - name: merge multi-arch manifests
