@@ -23,6 +23,9 @@ echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
 # parallel amd64/arm64 pushes never clobber each other.
 ARCH_TAG="${DOCKER_REPO}:${IMAGETAG}-${DEPLOY_ARCH}"
 docker tag openstudio-r:latest "${ARCH_TAG}"
-docker push "${ARCH_TAG}"
+# Pass on this image's digest, because a later run can move the tag.
+DIGEST=$(docker push "${ARCH_TAG}" | tee /dev/stderr | sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p')
+[ -n "${DIGEST}" ] || { echo "ERROR: docker push did not report a digest" >&2; exit 1; }
+echo "${DEPLOY_ARCH}_digest=${DIGEST}" >> "${GITHUB_OUTPUT:-/dev/null}"
 
 echo "Done pushing ${DEPLOY_ARCH} artifacts for ${IMAGETAG}"

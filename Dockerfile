@@ -77,7 +77,7 @@ RUN apt-get update \
         libkpathsea6 \
         liblapack-dev \
         liblzma-dev \
-        libtiff5-dev \
+        libtiff-dev \
         libxml-libxml-perl \
         libxss1 \
         libxt-dev \

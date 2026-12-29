@@ -18,6 +18,9 @@ permissions:
 jobs:
   docker:
     runs-on: ${{ matrix.os }}
+    outputs:
+      amd64_digest: ${{ steps.deploy.outputs.amd64_digest }}
+      arm64_digest: ${{ steps.deploy.outputs.arm64_digest }}
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +43,7 @@ jobs:
       run: |
           docker run openstudio-r:latest R --version
     - name: deploy docker
+      id: deploy
       if: ${{ success() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop') }}
       shell: bash
       run: ./deploy_docker.sh
@@ -57,5 +61,7 @@ jobs:
       shell: bash
       run: ./merge_manifests.sh
       env:
+        AMD64_DIGEST: ${{ needs.docker.outputs.amd64_digest }}
+        ARM64_DIGEST: ${{ needs.docker.outputs.arm64_digest }}
         DOCKER_PASS: ${{ secrets.DOCKER_PASS }}
         DOCKER_USER: ${{ secrets.DOCKER_USER }}
